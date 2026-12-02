@@ -2,10 +2,10 @@ package com.clerk.ui.signin.code
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.clerk.api.Clerk
 import com.clerk.api.auth.types.Strategy
 import com.clerk.api.network.model.factor.Factor
 import com.clerk.ui.R
+import com.clerk.ui.brandedApplicationName
 
 internal object SignInFactorCodeUiHelper {
   internal fun getShowResendValue(verificationState: VerificationState): Boolean =
@@ -56,7 +56,7 @@ internal object SignInFactorCodeUiHelper {
             .to_continue_please_enter_the_verification_code_generated_by_your_authenticator_app
         )
       else -> {
-        Clerk.applicationName?.let { stringResource(R.string.to_continue_to, it) }
+        brandedApplicationName?.let { stringResource(R.string.to_continue_to, it) }
           ?: stringResource(R.string.to_continue)
       }
     }

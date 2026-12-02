@@ -1,3 +1,10 @@
+public final class com/clerk/ui/ClerkBranding {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/clerk/ui/ClerkBranding;
+	public final fun getAppName ()Ljava/lang/String;
+	public final fun setAppName (Ljava/lang/String;)V
+}
+
 public final class com/clerk/ui/auth/AuthMode : java/lang/Enum {
 	public static final field SignIn Lcom/clerk/ui/auth/AuthMode;
 	public static final field SignInOrUp Lcom/clerk/ui/auth/AuthMode;
@@ -12,7 +19,7 @@ public final class com/clerk/ui/auth/AuthModeKt {
 }
 
 public final class com/clerk/ui/auth/AuthViewKt {
-	public static final fun AuthView (Landroidx/compose/ui/Modifier;Lcom/clerk/api/ui/ClerkTheme;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZZLcom/clerk/api/auth/types/Strategy;Ljava/util/Map;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/clerk/ui/auth/AuthMode;Landroidx/compose/runtime/Composer;III)V
+	public static final fun AuthView (Landroidx/compose/ui/Modifier;Lcom/clerk/api/ui/ClerkTheme;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZZZZLcom/clerk/api/auth/types/Strategy;Ljava/util/Map;ZLkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lcom/clerk/ui/auth/AuthMode;ZLjava/util/Set;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class com/clerk/ui/core/avatar/AvatarSize : java/lang/Enum {

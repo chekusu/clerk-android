@@ -18,6 +18,7 @@ import com.clerk.api.signin.alternativeSecondFactors
 import com.clerk.api.sso.OAuthProvider
 import com.clerk.api.toOAuthProvidersList
 import com.clerk.api.ui.ClerkTheme
+import com.clerk.ui.LocalSocialProviderVisibility
 import com.clerk.ui.R
 import com.clerk.ui.auth.AuthDestination
 import com.clerk.ui.auth.AuthStateEffects
@@ -58,7 +59,9 @@ internal fun SignInFactorAlternativeMethodsView(
 ) {
   ClerkThemeOverrideProvider(clerkTheme) {
     val socialProviders =
-      if (isSecondFactor) emptyList() else Clerk.socialProviders.toOAuthProvidersList()
+      if (isSecondFactor) emptyList()
+      else
+        LocalSocialProviderVisibility.current.visible(Clerk.socialProviders.toOAuthProvidersList())
     val alternativeFactors =
       if (isSecondFactor) Clerk.auth.currentSignIn?.alternativeSecondFactors(currentFactor)
       else Clerk.auth.currentSignIn?.alternativeFirstFactors(currentFactor)

@@ -22,7 +22,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.clerk.api.Clerk
 import com.clerk.api.auth.types.Strategy
 import com.clerk.api.network.model.factor.Factor
 import com.clerk.api.ui.ClerkTheme
@@ -30,6 +29,7 @@ import com.clerk.ui.ClerkTestTags
 import com.clerk.ui.R
 import com.clerk.ui.auth.AuthStateEffects
 import com.clerk.ui.auth.PreviewAuthStateProvider
+import com.clerk.ui.brandedApplicationName
 import com.clerk.ui.core.button.standard.ClerkButton
 import com.clerk.ui.core.button.standard.ClerkButtonConfiguration
 import com.clerk.ui.core.button.standard.ClerkButtonDefaults
@@ -85,7 +85,7 @@ private fun SignInFactorOneEmailLinkViewImpl(
     onBackPressed = authState::navigateBack,
     title = stringResource(R.string.check_your_email),
     subtitle =
-      Clerk.applicationName?.let { stringResource(R.string.to_continue_to, it) }
+      brandedApplicationName?.let { stringResource(R.string.to_continue_to, it) }
         ?: stringResource(R.string.to_continue),
     identifier = factor.safeIdentifier,
     identifierEditable = !authState.authStartIdentifierLocked,

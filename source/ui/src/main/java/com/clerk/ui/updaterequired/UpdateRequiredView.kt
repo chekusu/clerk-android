@@ -39,6 +39,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clerk.api.Clerk
 import com.clerk.api.appversion.AppVersionSupportStatus
+import com.clerk.ui.ClerkBranding
 import com.clerk.ui.R
 import com.clerk.ui.clerkTestTagsAsResourceIds
 import com.clerk.ui.core.avatar.OrganizationLogo
@@ -76,7 +77,7 @@ internal fun UpdateRequiredView(modifier: Modifier = Modifier) {
   ClerkThemeOverrideProvider(clerkTheme = null) {
     UpdateRequiredContent(
       status = status,
-      appName = applicationName ?: appLabel,
+      appName = ClerkBranding.appName ?: applicationName ?: appLabel,
       versionName = versionName,
       supportEmail = supportEmail,
       logo = logo ?: { OrganizationLogo(imageUrl = organizationLogoUrl) },

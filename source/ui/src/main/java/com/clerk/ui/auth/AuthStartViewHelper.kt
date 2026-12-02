@@ -8,6 +8,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.clerk.api.Clerk
 import com.clerk.api.sso.OAuthProvider
 import com.clerk.ui.R
+import com.clerk.ui.SocialProviderVisibility
+import com.clerk.ui.brandedApplicationName
 
 private const val EMAIL_ADDRESS = "email_address"
 
@@ -35,7 +37,7 @@ internal object ClerkAuthStartConfig : AuthStartConfig {
         .map { OAuthProvider.fromStrategy(it.strategy) }
 
   override val applicationName: String?
-    get() = Clerk.applicationName
+    get() = brandedApplicationName
 
   override val passkeyFirstFactorIsEnabled: Boolean
     get() = Clerk.passkeyFirstFactorIsEnabled
@@ -45,6 +47,15 @@ internal object ClerkAuthStartConfig : AuthStartConfig {
 
   override val biometricSignInIsEnabled: Boolean
     get() = Clerk.biometricSignInIsEnabled
+}
+
+/** chekusu fork: [base] with only the social providers the app's AuthView offers. */
+internal class SocialProviderFilteredAuthStartConfig(
+  private val base: AuthStartConfig,
+  private val visibility: SocialProviderVisibility,
+) : AuthStartConfig by base {
+  override val authenticatableSocialProviders: List<OAuthProvider>
+    get() = visibility.visible(base.authenticatableSocialProviders)
 }
 
 internal data class FixedAuthStartConfig(

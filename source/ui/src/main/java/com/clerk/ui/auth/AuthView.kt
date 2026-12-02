@@ -4,6 +4,7 @@ package com.clerk.ui.auth
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,8 @@ import com.clerk.api.session.pendingTaskKey
 import com.clerk.api.ui.ClerkTheme
 import com.clerk.telemetry.TelemetryEvents
 import com.clerk.telemetry.telemetryPayload
+import com.clerk.ui.LocalSocialProviderVisibility
+import com.clerk.ui.SocialProviderVisibility
 import com.clerk.ui.auth.biometriccredential.BiometricCredentialEnrollmentView
 import com.clerk.ui.clerkTestTagsAsResourceIds
 import com.clerk.ui.core.composition.AuthStateProvider
@@ -115,6 +118,10 @@ private val authViewProcessIdentifier = UUID.randomUUID().toString()
  *   affordance falls back to the system back dispatcher.
  * @param onAuthComplete Called when authentication completes.
  * @param mode Determines whether the flow starts as sign-in, sign-up, or sign-in-or-up.
+ * @param hidesSocialProviders chekusu fork: leaves out every social sign-in, for an app that shows
+ *   its own social buttons and opens this view from a "Sign in with email or phone" link.
+ * @param hiddenSocialProviders chekusu fork: leaves out only these social sign-ins (Clerk
+ *   strategies such as `oauth_google`), the ones the app already shows as its own buttons.
  * @param logo Replaces the logo shown by authentication screens. When provided, it takes precedence
  *   over the dashboard-configured logo and the [ClerkTheme.design] logo sizing — the SDK applies no
  *   sizing or spacing, so you are responsible for its layout and accessibility. To only change the
@@ -140,56 +147,64 @@ public fun AuthView(
   onDismiss: (() -> Unit)? = null,
   onAuthComplete: () -> Unit = {},
   mode: AuthMode = AuthMode.SignInOrUp,
+  hidesSocialProviders: Boolean = false,
+  hiddenSocialProviders: Set<String> = emptySet(),
 ) {
-  ClerkViewModelStoreScope {
-    ClerkThemeOverrideProvider(clerkTheme) {
-      val fullScreenModifier = Modifier.fillMaxSize().clerkTestTagsAsResourceIds().then(modifier)
-      val backStack = rememberNavBackStack(AuthDestination.AuthStart)
-      val isAuthNavigationReady = rememberAuthNavigationReady(backStack)
-      if (!isAuthNavigationReady) return@ClerkThemeOverrideProvider
-      val completeAuthFlow =
-        rememberAuthFlowCompletion(isDismissible, enableRestoreCredentials, onAuthComplete)
-      val identifierConfig =
-        remember(
-          initialIdentifier,
-          initialFirstName,
-          initialLastName,
-          lockPrefilledFields,
-          persistIdentifiers,
-          unsafeMetadata,
-          preferredEmailStrategy,
-        ) {
-          AuthIdentifierConfig(
-            initialIdentifier = initialIdentifier,
-            initialFirstName = initialFirstName,
-            initialLastName = initialLastName,
-            lockPrefilledFields = lockPrefilledFields,
-            persistIdentifiers = persistIdentifiers,
-            unsafeMetadata = unsafeMetadata,
-            preferredEmailStrategy = preferredEmailStrategy,
-          )
-        }
-      AuthStateProvider(backStack = backStack, mode = mode, identifierConfig = identifierConfig) {
-        ObservePendingSessionTaskRouting(backStack = backStack, isDismissible = isDismissible)
-        TrackScreenLoaded(LocalAuthState.current.mode.name)
-        ClerkLogoProvider(logo) {
-          DevelopmentModeWarningBox(
-            modifier = fullScreenModifier,
-            background = DevelopmentModeWarningBackground.White,
+  val socialProviderVisibility =
+    remember(hidesSocialProviders, hiddenSocialProviders) {
+      SocialProviderVisibility(hidesSocialProviders, hiddenSocialProviders)
+    }
+  CompositionLocalProvider(LocalSocialProviderVisibility provides socialProviderVisibility) {
+    ClerkViewModelStoreScope {
+      ClerkThemeOverrideProvider(clerkTheme) {
+        val fullScreenModifier = Modifier.fillMaxSize().clerkTestTagsAsResourceIds().then(modifier)
+        val backStack = rememberNavBackStack(AuthDestination.AuthStart)
+        val isAuthNavigationReady = rememberAuthNavigationReady(backStack)
+        if (!isAuthNavigationReady) return@ClerkThemeOverrideProvider
+        val completeAuthFlow =
+          rememberAuthFlowCompletion(isDismissible, enableRestoreCredentials, onAuthComplete)
+        val identifierConfig =
+          remember(
+            initialIdentifier,
+            initialFirstName,
+            initialLastName,
+            lockPrefilledFields,
+            persistIdentifiers,
+            unsafeMetadata,
+            preferredEmailStrategy,
           ) {
-            AuthNavDisplay(
-              modifier = Modifier.fillMaxSize(),
-              backStack = backStack,
-              options =
-                AuthNavOptions(
-                  preferGoogleOneTap = preferGoogleOneTap,
-                  startSocialOAuthAsSignUp = startSocialOAuthAsSignUp,
-                  enableRestoreCredentials = enableRestoreCredentials,
-                  isDismissible = isDismissible,
-                  onDismiss = onDismiss,
-                  onAuthComplete = completeAuthFlow,
-                ),
+            AuthIdentifierConfig(
+              initialIdentifier = initialIdentifier,
+              initialFirstName = initialFirstName,
+              initialLastName = initialLastName,
+              lockPrefilledFields = lockPrefilledFields,
+              persistIdentifiers = persistIdentifiers,
+              unsafeMetadata = unsafeMetadata,
+              preferredEmailStrategy = preferredEmailStrategy,
             )
+          }
+        AuthStateProvider(backStack = backStack, mode = mode, identifierConfig = identifierConfig) {
+          ObservePendingSessionTaskRouting(backStack = backStack, isDismissible = isDismissible)
+          TrackScreenLoaded(LocalAuthState.current.mode.name)
+          ClerkLogoProvider(logo) {
+            DevelopmentModeWarningBox(
+              modifier = fullScreenModifier,
+              background = DevelopmentModeWarningBackground.White,
+            ) {
+              AuthNavDisplay(
+                modifier = Modifier.fillMaxSize(),
+                backStack = backStack,
+                options =
+                  AuthNavOptions(
+                    preferGoogleOneTap = preferGoogleOneTap,
+                    startSocialOAuthAsSignUp = startSocialOAuthAsSignUp,
+                    enableRestoreCredentials = enableRestoreCredentials,
+                    isDismissible = isDismissible,
+                    onDismiss = onDismiss,
+                    onAuthComplete = completeAuthFlow,
+                  ),
+              )
+            }
           }
         }
       }

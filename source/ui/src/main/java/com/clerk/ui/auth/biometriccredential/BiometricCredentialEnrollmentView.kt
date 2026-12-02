@@ -21,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.clerk.api.Clerk
 import com.clerk.ui.R
 import com.clerk.ui.auth.PreviewAuthStateProvider
+import com.clerk.ui.brandedApplicationName
 import com.clerk.ui.core.button.standard.ClerkButton
 import com.clerk.ui.core.button.standard.ClerkTextButton
 import com.clerk.ui.core.composition.LocalAuthState
@@ -58,7 +59,7 @@ internal fun BiometricCredentialEnrollmentView(
     }
   }
 
-  val applicationName = Clerk.applicationName
+  val applicationName = brandedApplicationName
   val promptSubtitle =
     applicationName?.let { stringResource(R.string.app_uses_biometrics_to_sign_you_in, it) }
       ?: stringResource(R.string.use_biometrics_to_sign_in)

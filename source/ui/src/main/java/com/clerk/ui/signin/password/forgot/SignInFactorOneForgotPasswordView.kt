@@ -25,6 +25,7 @@ import com.clerk.api.sso.OAuthProvider
 import com.clerk.api.toOAuthProvidersList
 import com.clerk.api.ui.ClerkTheme
 import com.clerk.ui.ClerkTestTags
+import com.clerk.ui.LocalSocialProviderVisibility
 import com.clerk.ui.R
 import com.clerk.ui.auth.AuthDestination
 import com.clerk.ui.auth.PreviewAuthStateProvider
@@ -61,10 +62,11 @@ internal fun SignInFactorOneForgotPasswordView(
   onAuthComplete: () -> Unit,
 ) {
   ClerkThemeOverrideProvider(clerkTheme) {
-    val socialProviders = Clerk.socialProviders
+    val socialProviders =
+      LocalSocialProviderVisibility.current.visible(Clerk.socialProviders.toOAuthProvidersList())
     val alternativeFactors = Clerk.auth.currentSignIn?.alternativeFirstFactors()
     SignInFactorOneForgotPasswordViewImpl(
-      socialProviders = socialProviders.toOAuthProvidersList().toImmutableList(),
+      socialProviders = socialProviders.toImmutableList(),
       modifier = modifier,
       alternativeFactors = alternativeFactors.orEmpty().toImmutableList(),
       onClickFactor = onClickFactor,
@@ -129,7 +131,7 @@ private fun SignInFactorOneForgotPasswordViewImpl(
     Spacers.Vertical.Spacer24()
     TextDivider(text = stringResource(R.string.or_sign_in_with_another_method))
     Spacers.Vertical.Spacer24()
-    if (Clerk.socialProviders.isNotEmpty()) {
+    if (socialProviders.isNotEmpty()) {
       ClerkSocialRow(
         providers = socialProviders,
         onClick = { viewModel.signInWithProvider(it, authState.mode.transferable) },

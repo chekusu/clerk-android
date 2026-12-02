@@ -22,8 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.clerk.api.Clerk
 import com.clerk.ui.R
+import com.clerk.ui.brandedApplicationName
 import com.clerk.ui.core.dimens.dp1
 import com.clerk.ui.core.dimens.dp16
 import com.clerk.ui.core.dimens.dp24
@@ -52,7 +52,7 @@ internal fun UserProfileBiometricCredentialsSection(
 
   val promptTitle = stringResource(R.string.sign_in_with_biometrics)
   val promptSubtitle =
-    Clerk.applicationName?.let { stringResource(R.string.app_uses_biometrics_to_sign_you_in, it) }
+    brandedApplicationName?.let { stringResource(R.string.app_uses_biometrics_to_sign_you_in, it) }
       ?: stringResource(R.string.use_biometrics_to_sign_in)
 
   UserProfileBiometricCredentialsSectionImpl(

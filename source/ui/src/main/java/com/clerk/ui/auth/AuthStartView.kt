@@ -33,7 +33,9 @@ import com.clerk.api.session.Session
 import com.clerk.api.sso.OAuthProvider
 import com.clerk.api.ui.ClerkTheme
 import com.clerk.ui.ClerkTestTags
+import com.clerk.ui.LocalSocialProviderVisibility
 import com.clerk.ui.R
+import com.clerk.ui.brandedApplicationName
 import com.clerk.ui.clerkTestTagsAsResourceIds
 import com.clerk.ui.core.badge.LastUsedAuthBadgeOverlay
 import com.clerk.ui.core.button.social.ClerkSocialButton
@@ -90,7 +92,13 @@ internal fun AuthStartView(
 internal fun AuthStartViewImpl(
   onAuthComplete: () -> Unit,
   modifier: Modifier = Modifier,
-  authViewHelper: AuthStartViewHelper = AuthStartViewHelper(),
+  authViewHelper: AuthStartViewHelper =
+    AuthStartViewHelper(
+      SocialProviderFilteredAuthStartConfig(
+        ClerkAuthStartConfig,
+        LocalSocialProviderVisibility.current,
+      )
+    ),
   clerkTheme: ClerkTheme? = null,
   preferGoogleOneTap: Boolean = true,
   startSocialOAuthAsSignUp: Boolean = false,
@@ -213,7 +221,7 @@ internal fun AuthStartViewImpl(
 
   val signInWithBiometricsTitle = stringResource(R.string.sign_in_with_biometrics)
   val biometricPromptSubtitle =
-    Clerk.applicationName?.let { stringResource(R.string.app_uses_biometrics_to_sign_you_in, it) }
+    brandedApplicationName?.let { stringResource(R.string.app_uses_biometrics_to_sign_you_in, it) }
       ?: stringResource(R.string.use_biometrics_to_sign_in)
 
   LaunchedEffect(state) {
